@@ -26,7 +26,7 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder a
 
 ## Custom domain
 
-1. Create a file called `CNAME` in this folder containing only the domain, for example `tusharkochar.com`, and push it.
+1. The `CNAME` file holds the domain (`tusharkochar.com`). Keep it in the repo.
 2. At your domain registrar, add DNS records:
    - Apex domain (`tusharkochar.com`): four `A` records pointing to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
    - `www`: a `CNAME` record pointing to `tushar-ko.github.io`
