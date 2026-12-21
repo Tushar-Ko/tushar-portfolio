@@ -30,12 +30,11 @@
   const pct = (y) => ((y - first) / (last - first)) * 100;
   const years = [];
   for (let y = first; y < last; y += 2) years.push(y);
-  $("yrs").innerHTML = years.map((y) => `<span>${y}</span>`).join("") + "<span>Now</span>";
-  $("tl").insertAdjacentHTML("beforeend", CAREER.map((c) => {
+  $("tl").innerHTML = CAREER.map((c) => {
     const end = c.end || last;
-    return `<div class="row"><div class="who"><b>${esc(c.company)}</b><span>${esc(c.role)}</span></div>
-      <div class="lane"><div class="bar${c.end ? "" : " cur"}" style="left:${pct(c.start)}%;width:${pct(end) - pct(c.start)}%">${c.start}–${c.end || "now"}</div></div></div>`;
-  }).join(""));
+    return `<div class="row"><div class="who"><b>${esc(c.company)}</b><span>${esc(c.role)}</span><em>${c.start} – ${c.end || "now"}</em></div>
+      <div class="lane" aria-hidden="true"><div class="bar${c.end ? "" : " cur"}" style="left:${pct(c.start)}%;width:${pct(end) - pct(c.start)}%"></div></div></div>`;
+  }).join("") + `<div class="yrs" aria-hidden="true">${years.map((y) => `<span>${y}</span>`).join("")}<span>Now</span></div>`;
 
   /* Lab */
   const art = (p) => p.art === "passport"
@@ -53,6 +52,14 @@
   $("stamps").innerHTML = PLACES.map((p, i) => `<div class="pc" tabindex="0" style="--rt:${tilt[i % tilt.length]}deg;--tl:${esc(p.light)};--td:${esc(p.dark)}">
       <div class="pm">BEEN<br>THERE</div><div class="pic"><span>${p.emoji}</span></div><b>${esc(p.country)}</b><p>${esc(p.line)}</p></div>`).join("")
     + `<div class="pc next" style="--rt:2deg"><div class="pic"><span>🧳</span></div><b>Next stop?</b><p>Suggestions welcome.</p></div>`;
+
+  /* Off the clock stickers: tap shows the caption */
+  document.querySelectorAll(".stk").forEach((b) => b.addEventListener("click", () => {
+    const was = b.classList.contains("on");
+    document.querySelectorAll(".stk").forEach((x) => x.classList.remove("on"));
+    if (!was) b.classList.add("on");
+    $("cap").textContent = was ? "" : b.dataset.tip;
+  }));
 
   /* Footer year */
   $("year").textContent = new Date().getFullYear();
