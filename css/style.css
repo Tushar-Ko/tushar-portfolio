@@ -207,3 +207,13 @@ footer{padding:22px max(5vw,16px) 40px;font-size:14px;color:var(--mute);display:
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.track.n b{width:46%}}
 @media(max-width:600px){.inner{min-height:230px}}
+@media(max-width:600px){
+  .stamps{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px}
+  .pc{padding:12px 12px 14px;outline-offset:-6px}
+  .pc .pic{height:76px;font-size:42px;margin-bottom:10px}
+  .pc b{font-size:17px}
+  .pc p{font-size:13.5px}
+  .pc .pm{width:50px;height:50px;font-size:9px;top:-10px;right:-4px}
+  .pc.next{min-height:0}
+  .now{border-radius:22px}
+}
