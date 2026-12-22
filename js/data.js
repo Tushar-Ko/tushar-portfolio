@@ -16,10 +16,10 @@ window.LAB = [
     stamp: "NEW<br>LIFE"
   },
   {
-    title: "Card games with friends",
+    title: "Taash Party",
     text: "Open a room, invite your friends and play cards together online.",
     tags: ["Multiplayer", "Web game"],
-    url: "#",
+    url: "https://taashparty.social/",
     linkText: "Play now",
     art: "cards"
   }
