@@ -4,7 +4,7 @@
 */
 
 /* The Lab: side projects. To add a new build, copy one block and fill it in.
-   art: "passport" uses the passport drawing; anything else shows the emoji.  */
+   art: "expat" (globe and suitcase), "cards" (playing cards) or "passport" use a drawing; otherwise the emoji shows.  */
 window.LAB = [
   {
     title: "Expat Life Simulator",
@@ -12,8 +12,16 @@ window.LAB = [
     tags: ["Financial planning", "Solo build", "Live"],
     url: "https://expatlifesimulator.com/",
     linkText: "Check it",
-    art: "passport",
+    art: "expat",
     stamp: "NEW<br>LIFE"
+  },
+  {
+    title: "Card games with friends",
+    text: "Open a room, invite your friends and play cards together online.",
+    tags: ["Multiplayer", "Web game"],
+    url: "#",
+    linkText: "Play now",
+    art: "cards"
   }
   // ,{
   //   title: "My next build",
