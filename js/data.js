@@ -4,7 +4,7 @@
 */
 
 /* The Lab: side projects. To add a new build, copy one block and fill it in.
-   art: "expat" (globe and suitcase), "cards" (playing cards) or "passport" use a drawing; otherwise the emoji shows.  */
+   art: "expat" (globe and suitcase), "cards" (playing cards), "penalty" (the football game) or "passport" use a drawing; otherwise the emoji shows.  */
 window.LAB = [
   {
     title: "Expat Life Simulator",
@@ -22,6 +22,14 @@ window.LAB = [
     url: "https://taashparty.social/",
     linkText: "Play now",
     art: "cards"
+  },
+  {
+    title: "Penalty Shootout",
+    text: "Five penalties for Bayern against Manchester United. Pick your corner and win the shootout.",
+    tags: ["Retro game", "Phone and laptop"],
+    url: "penalty/",
+    linkText: "Take a penalty",
+    art: "penalty"
   }
   // ,{
   //   title: "My next build",

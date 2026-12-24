@@ -61,11 +61,13 @@
       <div class="card c2 red"><b>K</b><i>♥</i><b class="r">K</b></div>
       <div class="card c3 red"><b>Q</b><i>♦</i><b class="r">Q</b></div>
     </div>`,
+    /* A still from the game */
+    penalty: () => `<img class="pix" src="assets/penalty.png" alt="" width="240" height="228">`,
     passport: () => `<div class="pass"><i></i><i></i><i></i><i></i></div>${p.stamp ? `<div class="stamp">${p.stamp}</div>` : ""}`
   };
   let p;
   const art = (proj) => { p = proj; return ARTS[p.art] ? ARTS[p.art]() : `<span class="emoji">${p.emoji || "🧪"}</span>`; };
-  $("labgrid").innerHTML = LAB.map((p) => `<a class="proj" href="${esc(p.url)}" target="_blank" rel="noopener">
+  $("labgrid").innerHTML = LAB.map((p) => `<a class="proj" href="${esc(p.url)}"${/^https?:/.test(p.url) ? ` target="_blank" rel="noopener"` : ""}>
       <div class="txt"><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
         <div class="chips">${(p.tags || []).map((t) => `<span>${esc(t)}</span>`).join("")}</div>
         <span class="open">${esc(p.linkText || "Check it")} <span>→</span></span></div>
