@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Penalty shootout</title>
+<meta name="claude:search" content="A retro pixel-art penalty shootout mini game. The player takes five penalties for Bayern Munich in a TM 25 shirt against a Manchester United goalkeeper, choosing the direction with arrow keys or on-screen arrow buttons. Styled as a red handheld console, for phone and desktop.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Five penalties, one shirt, one trophy. A tiny retro shootout by Tushar Kochar.">
+<meta name="theme-color" content="#a80322">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main class="console">
+  <div class="top">
+    <a class="back" href="https://tusharkochar.com/">← Home</a>
+    <button class="sound" id="sound" type="button" aria-pressed="true">Sound on</button>
+  </div>
+  <div class="screen">
+    <canvas id="game" width="240" height="270" role="img" aria-label="Penalty shootout: a Bayern player in a TM 25 shirt facing the Manchester United goalkeeper"></canvas>
+  </div>
+  <div class="side">
+    <h1>Penalty shootout</h1>
+    <p class="how">Each arrow is a spot in the goal. On a keyboard, press ↑ with ← or → for the top corners.</p>
+    <div class="keys" id="keys" role="group" aria-label="Choose where to shoot">
+      <button type="button" data-col="-1" data-row="1" aria-label="Top left"><i style="--r:-45deg"></i></button>
+      <button type="button" data-col="0" data-row="1" aria-label="Top middle"><i style="--r:0deg"></i></button>
+      <button type="button" data-col="1" data-row="1" aria-label="Top right"><i style="--r:45deg"></i></button>
+      <button type="button" data-col="-1" data-row="0" aria-label="Low left"><i style="--r:-90deg"></i></button>
+      <button type="button" data-col="0" data-row="0" aria-label="Low middle"><i style="--r:180deg"></i></button>
+      <button type="button" data-col="1" data-row="0" aria-label="Low right"><i style="--r:90deg"></i></button>
+    </div>
+  </div>
+  <p class="sr" id="live" role="status"></p>
+</main>
+<script src="game.js?v=1"></script>
+</body>
+</html>
