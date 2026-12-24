@@ -20,6 +20,14 @@ h1,.how{display:none}
 .keys button:hover{background:#ef1a41}
 .keys button.on,.keys button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--dark)}
 .keys.wait button{background:#c98f98;box-shadow:0 5px 0 #a26d76}
+/* Start button, "United are shooting" and the arrows share one spot, so nothing jumps */
+.pad{display:grid}
+.pad>*{grid-area:1/1}
+.pad:not([data-show=keys]) .keys,.pad:not([data-show=start]) .start,.pad:not([data-show=wait]) .turn{visibility:hidden}
+.start{border:0;border-radius:18px;background:var(--red);color:#fff;box-shadow:0 5px 0 var(--dark);font:900 34px Archivo,Inter,sans-serif;letter-spacing:-.01em;cursor:pointer;touch-action:manipulation}
+.start:hover{background:#ef1a41}
+.start:active{transform:translateY(4px);box-shadow:0 1px 0 var(--dark)}
+.turn{margin:0;display:grid;place-items:center;border-radius:18px;background:#e2dcd1;font:700 20px Archivo,Inter,sans-serif}
 .keys i{width:24px;height:24px;background:#fff;transform:rotate(var(--r));clip-path:polygon(50% 0,100% 50%,68% 50%,68% 100%,32% 100%,32% 50%,0 50%)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}

@@ -6,11 +6,12 @@
 */
 const SAVED = [1, 4];                                  // your shots the keeper always saves
 const UTD = [                                          // United's kick before each of yours
-  { goal: true,  text: "UNITED SCORE" },
-  { goal: false, text: "UNITED HIT THE BAR" },
-  { goal: true,  text: "UNITED SCORE" },
-  { goal: false, text: "UNITED MISS" },
-  { goal: false, text: "UNITED BLAZE IT OVER" }
+  // to: where the ball goes. dive: which way the Bayern keeper goes (column, row).
+  { goal: true,  word: "GOAL",  to: [176, 90],  dive: [-1, 0], number: "10", hair: "#17141a", skin: "#c98a5a" },
+  { goal: false, word: "BAR!",  to: [146, 75],  dive: [1, 1],  number: "14", hair: "#e8c15a", skin: "#f0c39a" },
+  { goal: true,  word: "GOAL",  to: [64, 124],  dive: [1, 0],  number: "18", hair: "#7a3b1c", skin: "#f0c39a" },
+  { goal: false, word: "WIDE!", to: [216, 112], dive: [1, 0],  number: "22", hair: "#17141a", skin: "#8a5a3a" },
+  { goal: false, word: "OVER!", to: [112, 56],  dive: [-1, 1], number: "19", hair: "#6b4426", skin: "#f0c39a" }
 ];
 const SHOTS = 5;
 
@@ -18,6 +19,7 @@ const SHOTS = 5;
 const W = 240, H = 270;
 const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
 const keysEl = document.getElementById("keys"), live = document.getElementById("live");
+const pad = document.getElementById("pad"), startBtn = document.getElementById("start");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- Small helpers ---------- */
@@ -151,7 +153,9 @@ const KEEPER = {
   crouch: { head: [0, -27], neck: [0, -20], hip: [0, -9], hl: [-5, -8], hr: [5, -8], fl: [-11, 0], fr: [11, 0] },
   sad:    { head: [0, -30], neck: [0, -24], hip: [0, -11], hl: [-7, -31], hr: [7, -31], fl: [-7, 0], fr: [7, 0] }
 };
-function drawKeeper(p, ox, oy) {
+const UTD_KEEPER = { light: "#27cf6d", main: "#12a150", deep: "#0d7d3d", hair: "#e8c15a", badge: "#dc052d" };
+const FCB_KEEPER = { light: "#6fa8ff", main: "#3f6fd8", deep: "#2a4ea3", hair: "#6b4426", badge: "#fff" };
+function drawKeeper(p, ox, oy, kit = UTD_KEEPER) {
   const at = ([x, y]) => [ox + x, oy + y];
   const head = at(p.head), neck = at(p.neck), hip = at(p.hip);
   outlined(c => {
@@ -162,17 +166,17 @@ function drawKeeper(p, ox, oy) {
       line(c, "#1b1f2a", (knee[0] + foot[0]) / 2, (knee[1] + foot[1]) / 2, ...foot, 4);
       box(c, "#fff", foot[0] - 3, foot[1] - 2, 6, 3);
     }
-    line(c, "#12a150", ...neck, ...hip, 13);
-    line(c, "#27cf6d", neck[0] - 2, neck[1] - 1, hip[0] - 2, hip[1] - 3, 6);
+    line(c, kit.main, ...neck, ...hip, 13);
+    line(c, kit.light, neck[0] - 2, neck[1] - 1, hip[0] - 2, hip[1] - 3, 6);
     box(c, "#17141a", hip[0] - 6, hip[1] - 1, 13, 4);
-    box(c, "#dc052d", neck[0] + 2, neck[1] + 1, 3, 3); box(c, "#ffd23d", neck[0] + 3, neck[1] + 2, 1, 1);
+    box(c, kit.badge, neck[0] + 2, neck[1] + 1, 3, 3); box(c, "#ffd23d", neck[0] + 3, neck[1] + 2, 1, 1);
     for (const [h, s] of [[p.hl, -6], [p.hr, 6]]) {
       const hand = at(h), sh = [neck[0] + s, neck[1]], el = [(sh[0] + hand[0]) / 2 + s * .4, (sh[1] + hand[1]) / 2 + 2];
-      line(c, "#12a150", ...sh, ...el, 5); line(c, "#0d7d3d", ...el, ...hand, 4);
+      line(c, kit.main, ...sh, ...el, 5); line(c, kit.deep, ...el, ...hand, 4);
       box(c, "#fff", hand[0] - 3, hand[1] - 3, 6, 6); box(c, "#ff7a1a", hand[0] - 3, hand[1] + 1, 6, 1);
     }
     disc(c, "#f0c39a", ...head, 6);
-    disc(c, "#e8c15a", head[0], head[1] - 3, 5); box(c, "#f0c39a", head[0] - 4, head[1] - 2, 8, 4);
+    disc(c, kit.hair, head[0], head[1] - 3, 5); box(c, "#f0c39a", head[0] - 4, head[1] - 2, 8, 4);
     box(c, "#17141a", head[0] - 3, head[1] - 1, 1, 2); box(c, "#17141a", head[0] + 2, head[1] - 1, 1, 2);
     box(c, "#a4583c", head[0] - 1, head[1] + 3, 3, 1);
   });
@@ -188,36 +192,39 @@ const KICKER = {
   cheer: { hl: [-22, -92], hr: [22, -92], fl: [-9, 0], fr: [9, 0], hip: [0, -34] },
   sad: { hl: [-9, -80], hr: [9, -80], fl: [-8, 0], fr: [8, 0], hip: [0, -33] }
 };
-function drawKicker(p, ox, oy) {
+const TM25 = { name: "TM", number: "25", ink: "#fff", shirt: "#dc052d", shirt2: "#a80322", trim: "#fff", shorts: "#dc052d", shorts2: "#a80322", socks: "#dc052d", skin: "#f0c39a", hair: "#6b4426", hair2: "#8a5a33" };
+// United travel in white, so nobody mistakes them for you
+const utdKit = k => ({ name: "UTD", number: k.number, ink: "#c8102e", shirt: "#f4f1ea", shirt2: "#cfcbd6", trim: "#17141a", shorts: "#2a2733", shorts2: "#17141a", socks: "#f4f1ea", skin: k.skin, hair: k.hair, hair2: k.hair });
+function drawKicker(p, ox, oy, kit = TM25) {
   ox = Math.round(ox); oy = Math.round(oy);
-  const RED = "#dc052d", DEEP = "#a80322", SKIN = "#f0c39a", hx = ox + Math.round(p.hip[0]), hy = oy + Math.round(p.hip[1]);
+  const RED = kit.shirt, DEEP = kit.shirt2, SKIN = kit.skin, hx = ox + Math.round(p.hip[0]), hy = oy + Math.round(p.hip[1]);
   const arm = (c, h, s) => {
     const hand = [ox + h[0], oy + h[1]], sh = [hx + s * 14, hy - 26];
     const el = [(sh[0] + hand[0]) / 2 + s * 4, (sh[1] + hand[1]) / 2 + 1];
     line(c, SKIN, ...el, ...hand, 5); line(c, s < 0 ? RED : DEEP, ...sh, ...el, 8);
-    box(c, "#fff", el[0] - 4, el[1] - 1, 8, 2);
+    box(c, kit.trim, el[0] - 4, el[1] - 1, 8, 2);
   };
   outlined(c => {
     for (const [f, s] of [[p.fl, -1], [p.fr, 1]]) {
       const foot = [ox + f[0], oy + f[1]], top = [hx + s * 7, hy + 5], knee = [(top[0] + foot[0]) / 2 + s, (top[1] + foot[1]) / 2 + 1];
       line(c, SKIN, ...top, ...knee, 8);
-      line(c, RED, knee[0], knee[1] + 3, foot[0], foot[1] - 3, 7);
-      box(c, "#fff", knee[0] - 3, knee[1], 7, 2);
+      line(c, kit.socks, knee[0], knee[1] + 3, foot[0], foot[1] - 3, 7);
+      box(c, kit.trim, knee[0] - 3, knee[1], 7, 2);
       box(c, "#17141a", foot[0] - 4, foot[1] - 4, 8, 5); box(c, "#fff", foot[0] - 1, foot[1] - 3, 2, 2);
     }
     // shorts, then shirt
-    box(c, RED, hx - 13, hy - 2, 26, 12); box(c, DEEP, hx + 7, hy - 2, 6, 12); box(c, DEEP, hx - 1, hy + 4, 2, 6);
+    box(c, kit.shorts, hx - 13, hy - 2, 26, 12); box(c, kit.shorts2, hx + 7, hy - 2, 6, 12); box(c, kit.shorts2, hx - 1, hy + 4, 2, 6);
     const raised = p.hl[1] < -70 && p.hr[1] < -70;
     if (!raised) { arm(c, p.hl, -1); arm(c, p.hr, 1); }
     box(c, RED, hx - 16, hy - 30, 32, 6); box(c, RED, hx - 15, hy - 24, 30, 24); box(c, DEEP, hx + 12, hy - 24, 3, 24);
-    box(c, "#fff", hx - 15, hy - 1, 30, 1);
-    glyphs(c, "#fff", "TM", hx - 5, hy - 27, 1);
-    glyphs(c, "#fff", "25", hx - 11, hy - 18, 2);
+    box(c, kit.trim, hx - 15, hy - 1, 30, 1);
+    glyphs(c, kit.ink, kit.name, hx - Math.floor(textWidth(kit.name, 1) / 2), hy - 27, 1);
+    glyphs(c, kit.ink, kit.number, hx - 11, hy - 18, 2);
     // neck, head, mop of hair (we are behind him)
-    box(c, SKIN, hx - 4, hy - 35, 8, 6); box(c, "#fff", hx - 6, hy - 31, 12, 2);
+    box(c, SKIN, hx - 4, hy - 35, 8, 6); box(c, kit.trim, hx - 6, hy - 31, 12, 2);
     disc(c, SKIN, hx, hy - 40, 7); box(c, SKIN, hx - 8, hy - 41, 16, 4);
-    disc(c, "#6b4426", hx, hy - 43, 7); box(c, "#6b4426", hx - 6, hy - 41, 12, 5);
-    box(c, "#8a5a33", hx - 4, hy - 48, 5, 2); box(c, "#8a5a33", hx - 6, hy - 45, 2, 3); box(c, "#543319", hx + 3, hy - 42, 2, 4);
+    disc(c, kit.hair, hx, hy - 43, 7); box(c, kit.hair, hx - 6, hy - 41, 12, 5);
+    box(c, kit.hair2, hx - 4, hy - 48, 5, 2); box(c, kit.hair2, hx - 6, hy - 45, 2, 3);
     if (raised) { arm(c, p.hl, -1); arm(c, p.hr, 1); }
   });
 }
@@ -274,16 +281,26 @@ const goals = list => list.filter(Boolean).length;
 const say = s => { live.textContent = s; };
 function go(next) {
   phase = next; clock = 0;
-  keysEl.classList.toggle("wait", !["title", "aim", "win"].includes(next));
-  if (next === "utd") { placeBall(); theirs.push(UTD[shot].goal); say(UTD[shot].text.toLowerCase()); beep(UTD[shot].goal ? 262 : 660, 0, .15, .04); }
-  if (next === "aim") { SFX.whistle(); say(`Shot ${shot + 1} of ${SHOTS}. Choose a direction.`); }
+  pad.dataset.show = next === "title" || next === "win" ? "start" : next.startsWith("utd") ? "wait" : "keys";
+  startBtn.textContent = next === "win" ? "Play again" : "Start";
+  keysEl.classList.toggle("wait", next !== "aim");
+  if (next === "utd") { placeBall(); beep(196, 0, .18, .05); beep(165, .2, .3, .05); say("United to kick."); }
+  if (next === "utdFly") SFX.kick();
+  if (next === "utdResult") {
+    const k = UTD[shot];
+    theirs.push(k.goal);
+    if (k.goal) { net = { x: ball.x, y: ball.y, power: 1 }; tune([294, 247, 196, 165], .12); }
+    else { if (k.word === "BAR!") beep(1400, 0, .25, .08, "triangle"); tune([0, 523, 659, 784], .09); noise(1.2, .2, 900); }
+    say(`United ${k.goal ? "score" : "miss"}. Bayern ${goals(mine)}, United ${goals(theirs)}.`);
+  }
+  if (next === "aim") { placeBall(); SFX.whistle(); say(`Shot ${shot + 1} of ${SHOTS}. Choose a direction.`); }
   if (next === "fly") SFX.kick();
   if (next === "result") {
     mine.push(!saved);
     if (saved) SFX.save(); else { SFX.goal(); net = { x: ball.x, y: ball.y, power: 1 }; party(40); }
     say(`${saved ? "Saved!" : "Goal!"} Bayern ${goals(mine)}, United ${goals(theirs)}.`);
   }
-  if (next === "win") { SFX.win(); party(120); say("You've won the game for Bayern! Congrats! Press any arrow to play again."); }
+  if (next === "win") { SFX.win(); party(120); say("You've won the game for Bayern! Congrats!"); }
 }
 function shoot(col, row) {
   aim = { col, row, ...spotFor(col, row) };
@@ -297,9 +314,12 @@ function shoot(col, row) {
 }
 function choose(col, row) {
   wakeAudio();
+  if (phase === "aim") shoot(col, row);
+}
+function start() {
+  wakeAudio();
+  if (phase === "win") { if (clock < .8) return; reset(); }
   if (phase === "title") go("utd");
-  else if (phase === "win") { if (clock > 1.2) { reset(); go("utd"); } }
-  else if (phase === "aim") shoot(col, row);
 }
 function party(n) {
   if (calm) n = Math.ceil(n / 4);
@@ -309,7 +329,22 @@ function party(n) {
 const RUN = .75, FLY = .42;
 function update(dt) {
   clock += dt; now += dt;
-  if (phase === "utd" && clock > 1.7) go("aim");
+  if (phase === "utd" && clock > .9) go("utdRun");
+  else if (phase === "utdRun" && clock > RUN) go("utdFly");
+  else if (phase === "utdFly") {
+    const t = clamp(clock / FLY), [x, y] = UTD[shot].to;
+    ball.x = lerp(SPOT.x, x, t); ball.y = lerp(SPOT.y, y, easeOut(t) * .35 + t * .65);
+    ball.r = lerp(6, 3.6, t); ball.spin += dt * 24;
+    if (t === 1) go("utdResult");
+  } else if (phase === "utdResult") {
+    const { word, to: [x, y] } = UTD[shot];
+    ball.spin += dt * 8;
+    if (word === "GOAL") { net.power = Math.max(0, 1 - clock * 1.6); ball.y = Math.min(GOAL.base - 4, y + Math.max(0, clock - .15) ** 2 * 170); }
+    if (word === "BAR!") { ball.x = x + 50 * clock; ball.y = Math.min(152, y - 60 * clock + 190 * clock * clock); ball.r = 4; }
+    if (word === "WIDE!") { ball.x = x + 90 * clock; ball.y = y - 6 * clock; }
+    if (word === "OVER!") { ball.y = y - 60 * clock; ball.r = Math.max(1.5, 3.6 - clock * 3); }
+    if (clock > 1.6) go("aim");
+  }
   else if (phase === "run" && clock > RUN) go("fly");
   else if (phase === "fly") {
     const t = clamp(clock / FLY);
@@ -341,7 +376,8 @@ function scoreboard() {
     for (let i = 0; i < SHOTS; i++) {
       const px = x + i * 11;
       if (i < list.length) {
-        box(ctx, list[i] ? "#27cf6d" : "#4a4453", px, 14, 8, 8);
+        const fresh = phase === "utdResult" && list === theirs && i === list.length - 1 && now % .3 < .15;
+        box(ctx, fresh ? "#fff" : list[i] ? "#27cf6d" : "#4a4453", px, 14, 8, 8);
         if (!list[i]) { line(ctx, "#ff8a94", px + 2, 16, px + 6, 20); line(ctx, "#ff8a94", px + 6, 16, px + 2, 20); }
       } else { box(ctx, live && i === list.length && now % .6 < .3 ? "#fff" : "#4a4453", px, 14, 8, 8); box(ctx, "#17141a", px + 1, 15, 6, 6); }
     }
@@ -362,6 +398,54 @@ function keeperPose() {
     return [p, 120 + dive.shift * t];
   }
   return [phase === "win" ? KEEPER.sad : ready, 120];
+}
+// United's penalty: same pitch, other team
+function utdScene() {
+  const k = UTD[shot], side = k.dive[0], name = k.dive[1] ? "high" : "low";
+  const flip = p => side < 0 ? mirror(p) : p, from = { x: 172, y: 250 }, to = { x: 139, y: 216 };
+  let keep = KEEPER.ready, kx = 120 + Math.sin(now * 5) * 3, man = { ...stand }, x = from.x, y = from.y;
+  if (phase === "utdRun") {
+    const t = clamp(clock / RUN);
+    man = t > .8 ? mirror2(KICKER.back) : blend(KICKER.runA, KICKER.runB, (Math.sin(clock * 22) + 1) / 2);
+    x = lerp(from.x, to.x, clamp(t / .9)); y = lerp(from.y, to.y, clamp(t / .9));
+  }
+  if (phase === "utdFly" || phase === "utdResult") {
+    const t = phase === "utdFly" ? easeOut(clamp(clock / FLY)) : 1;
+    keep = blend(KEEPER.ready, flip(KEEPER[name]), t); kx = 120; x = to.x; y = to.y;
+    man = mirror2(KICKER.kick);
+    if (phase === "utdResult") {
+      keep = blend(keep, flip(KEEPER.low), clamp((clock - .1) / .3) ** 2);
+      man = blend(man, k.goal ? KICKER.cheer : KICKER.sad, clamp(clock / .3));
+      if (k.goal && !calm) y -= Math.abs(Math.sin(clock * 7)) * 7;
+    }
+  }
+  return { keep, kx, man, x, y, kit: utdKit(k) };
+}
+const mirror2 = p => ({ hl: [-p.hr[0], p.hr[1]], hr: [-p.hl[0], p.hl[1]], fl: [-p.fr[0], p.fr[1]], fr: [-p.fl[0], p.fl[1]], hip: [-p.hip[0], p.hip[1]] });
+function drawUtd() {
+  const sc = utdScene(), done = phase === "utdResult", k = UTD[shot];
+  const behind = done && (k.goal || k.word === "OVER!" || k.word === "WIDE!");
+  shadow(sc.kx + sc.keep.hip[0], GOAL.base, 26);
+  if (behind) drawBall(ball);
+  drawKeeper(sc.keep, sc.kx, GOAL.base, FCB_KEEPER);
+  drawFrame();
+  shadow(sc.x, done ? 216 : sc.y, 34);
+  if (phase === "utdFly") for (let i = 1; i < 4; i++) {
+    const t = clamp(clock / FLY - i * .09);
+    ctx.globalAlpha = .4 - i * .1; disc(ctx, "#fff", lerp(SPOT.x, k.to[0], t), lerp(SPOT.y, k.to[1], easeOut(t) * .35 + t * .65), lerp(6, 3.6, t)); ctx.globalAlpha = 1;
+  } else if (!done) shadow(ball.x, ball.y + 5, 13);
+  const early = phase === "utd" || phase === "utdRun";
+  if (!early && !behind) drawBall(ball);
+  drawKicker(sc.man, sc.x, sc.y, sc.kit);
+  if (early) drawBall(ball);
+  scoreboard();
+  // two-line announcement that slides in from the side
+  const say2 = (big, small, col) => {
+    const slide = calm ? 0 : Math.round((1 - easeOut(clamp(clock / .25))) * W);
+    banner(28, 54); text(ctx, big, W / 2 - slide, 33, 4, col); text(ctx, small, W / 2 + slide, 64, 2);
+  };
+  if (phase === "utd") say2("UNITED", "TO KICK", "#fff");
+  if (done) say2(k.word, k.goal ? "UNITED SCORE" : "UNITED MISS", k.goal ? "#ff8a94" : "#5fe698");
 }
 function kickerPose() {
   const from = { x: 74, y: 250 }, to = { x: 109, y: 216 };
@@ -388,9 +472,16 @@ function targets() {
   }
 }
 function draw() {
-  const loud = phase === "win" || (phase === "result" && !saved);
+  const loud = phase === "win" || (phase === "utdResult" && !UTD[shot].goal) || (phase === "result" && !saved);
   ctx.drawImage(stadium[Math.floor(now * (calm ? 1 : loud ? 8 : 1.5)) % 2], 0, 0);
   drawNet(net);
+  if (phase.startsWith("utd")) {
+    const hit = phase === "utdResult" && clock < .3 && !calm;
+    if (hit) { ctx.save(); ctx.translate(Math.round(Math.sin(clock * 90) * 3), Math.round(Math.cos(clock * 70) * 2)); ctx.drawImage(stadium[0], 0, 0); drawNet(net); }
+    drawUtd();
+    if (hit) ctx.restore();
+    return;
+  }
   if (phase === "aim") targets();
   const [kp, kx] = keeperPose();
   shadow(kx + kp.hip[0], GOAL.base, 26);
@@ -405,7 +496,7 @@ function draw() {
     if (phase !== "fly") shadow(ball.x, phase === "result" ? 153 : ball.y + 5, phase === "result" ? 9 : 13);
     else for (let i = 1; i < 4; i++) { const t = clamp(clock / FLY - i * .09); ctx.globalAlpha = .4 - i * .1; disc(ctx, "#fff", lerp(SPOT.x, aim.x, t), lerp(SPOT.y, aim.y, easeOut(t) * .35 + t * .65), lerp(6, 3.6, t)); ctx.globalAlpha = 1; }
   }
-  const ballInFront = phase === "title" || phase === "utd" || phase === "aim" || phase === "run";
+  const ballInFront = phase === "title" || phase === "aim" || phase === "run";
   if (!ballInFront && !inNet && phase !== "win") drawBall(ball);
   drawKicker(pp, px, py);
   if (ballInFront) drawBall(ball);
@@ -418,26 +509,22 @@ function draw() {
     text(ctx, "PENALTIES!", W / 2, 37, 3, "#ffc53d");
     text(ctx, "YOU'RE NUMBER 25 FOR BAYERN.", W / 2, 63, 1);
     text(ctx, "BEAT THE UNITED KEEPER.", W / 2, 74, 1);
-    if (blink) text(ctx, "PRESS ANY ARROW", W - 8, 236, 1, "#ffc53d", "right");
-    text(ctx, "TO START", W - 8, 248, 1, "#fff", "right");
-  } else if (phase === "utd") {
-    banner(42, 26); text(ctx, UTD[shot].text, W / 2, 52, 1, UTD[shot].goal ? "#ff8a94" : "#5fe698");
   } else if (phase === "aim") {
+    if (clock < 1.1) { banner(30, 40); text(ctx, "YOUR SHOT", W / 2, 36, 4, "#ffc53d"); }
     text(ctx, `SHOT ${shot + 1} OF ${SHOTS}`, W - 8, 236, 1, "#fff", "right");
     if (blink) text(ctx, shot === SHOTS - 1 ? "SCORE TO WIN!" : "PICK YOUR SPOT", W - 8, 248, 1, "#ffc53d", "right");
   } else if (phase === "result") {
     const s = saved ? "SAVED!" : "GOAL!", k = saved ? 4 : 5;
     text(ctx, s, W / 2, 33 + (1 - easeOut(clamp(clock / .2))) * 16, k, saved ? "#fff" : "#ffc53d");
   } else if (phase === "win") {
-    banner(32, 104);
+    banner(32, 90);
     text(ctx, "YOU'VE WON THE", W / 2, 42, 2);
     text(ctx, "GAME FOR BAYERN!", W / 2, 62, 2);
     text(ctx, "CONGRATS!", W / 2, 86, 4, "#ffc53d");
-    if (clock > 1.2 && blink) text(ctx, "PRESS ANY ARROW TO PLAY AGAIN", W / 2, 122, 1);
   }
 }
 
-/* ---------- Controls: arrow keys, on-screen arrows, or tap the goal ---------- */
+/* ---------- Controls: Start button, arrow keys, on-screen arrows, or tap the goal ---------- */
 const held = new Set(); let combo = 0;
 const ARROWS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1 };
 addEventListener("keydown", e => {
@@ -453,6 +540,7 @@ addEventListener("keydown", e => {
     combo = setTimeout(() => {
       combo = 0; removeEventListener("keydown", add);
       const col = pressed.has("ArrowLeft") ? -1 : pressed.has("ArrowRight") ? 1 : 0, row = pressed.has("ArrowUp") ? 1 : 0;
+      if (phase !== "aim") return;
       const btn = keysEl.querySelector(`[data-col="${col}"][data-row="${row}"]`);
       btn.classList.add("on"); setTimeout(() => btn.classList.remove("on"), 140);
       choose(col, row);
@@ -461,13 +549,15 @@ addEventListener("keydown", e => {
 });
 addEventListener("keyup", e => held.delete(e.key));
 addEventListener("blur", () => held.clear());
+startBtn.addEventListener("click", start);
+addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat && !e.target.closest("button,a")) { e.preventDefault(); start(); } });
 keysEl.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (b) choose(+b.dataset.col, +b.dataset.row);
 });
 canvas.addEventListener("click", e => {
   const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-  if (phase !== "aim") return choose(0, 0);
+  if (phase !== "aim") return start();
   if (x < GOAL.l - 8 || x > GOAL.r + 8 || y < GOAL.top - 10 || y > GOAL.base + 10) return;
   choose(x < 93 ? -1 : x > 147 ? 1 : 0, y < 106 ? 1 : 0);
 });

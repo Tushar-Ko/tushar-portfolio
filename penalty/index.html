@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Inter:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main class="console">
@@ -24,6 +24,9 @@
   <div class="side">
     <h1>Penalty shootout</h1>
     <p class="how">Each arrow is a spot in the goal. On a keyboard, press ↑ with ← or → for the top corners.</p>
+    <div class="pad" id="pad" data-show="start">
+    <button class="start" id="start" type="button">Start</button>
+    <p class="turn">United are shooting…</p>
     <div class="keys" id="keys" role="group" aria-label="Choose where to shoot">
       <button type="button" data-col="-1" data-row="1" aria-label="Top left"><i style="--r:-45deg"></i></button>
       <button type="button" data-col="0" data-row="1" aria-label="Top middle"><i style="--r:0deg"></i></button>
@@ -32,9 +35,10 @@
       <button type="button" data-col="0" data-row="0" aria-label="Low middle"><i style="--r:180deg"></i></button>
       <button type="button" data-col="1" data-row="0" aria-label="Low right"><i style="--r:90deg"></i></button>
     </div>
+    </div>
   </div>
   <p class="sr" id="live" role="status"></p>
 </main>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
