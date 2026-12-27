@@ -1,0 +1,6 @@
+# Everyone is welcome, AI assistants included.
+# The CV carries a phone number, so it stays out of search results.
+User-agent: *
+Disallow: /assets/Tushar-Kochar-CV.pdf
+
+Sitemap: https://tusharkochar.com/sitemap.xml

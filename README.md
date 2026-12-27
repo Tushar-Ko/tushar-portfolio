@@ -8,9 +8,19 @@ Personal site for Tushar Kochar. Plain HTML, CSS and JavaScript, no build step. 
 | --- | --- |
 | `index.html` | The page and its fixed copy (hero, section headings, About, Contact) |
 | `js/data.js` | Content lists: Lab projects, Wins cards, career timeline, passport stamps |
-| `js/main.js` | Builds the lists, dark mode, flip cards |
+| `js/render.js` | Turns those lists into markup |
+| `js/main.js` | Puts the lists on the page, dark mode, flip cards |
+| `scripts/prerender.js` | Copies the lists into `index.html` for search engines and AI crawlers |
+| `robots.txt`, `sitemap.xml` | Tell crawlers what to read |
+| `assets/share.jpg` | Preview picture when the link is shared |
 | `css/style.css` | All styling. Colours are at the top |
 | `assets/Tushar-Kochar-CV.pdf` | The CV behind the Download CV button. Replace the file, keep the name |
+
+## After editing `js/data.js`
+
+Run `node scripts/prerender.js` and commit `index.html` too. Visitors always see the latest `data.js`, but many AI crawlers don't run JavaScript and only read what is in `index.html`.
+
+If your job changes, also update the `application/ld+json` block at the top of `index.html`.
 
 ## Add a Lab project
 
