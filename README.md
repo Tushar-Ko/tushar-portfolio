@@ -14,7 +14,7 @@ Personal site for Tushar Kochar. Plain HTML, CSS and JavaScript, no build step. 
 | `robots.txt`, `sitemap.xml` | Tell crawlers what to read |
 | `assets/share.jpg` | Preview picture when the link is shared |
 | `css/style.css` | All styling. Colours are at the top |
-| `assets/Tushar-Kochar-CV.pdf` | The CV behind the Download CV button. Replace the file, keep the name |
+| `assets/Tushar-Kochar-CV.pdf` | The CV behind the Download CV button (button currently hidden, see the comment in `index.html`). Replace the file, keep the name |
 
 ## After editing `js/data.js`
 
